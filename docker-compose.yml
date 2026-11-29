@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: shopsphere
+      POSTGRES_USER: shopsphere
+      POSTGRES_PASSWORD: local_only_change_me
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/001-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shopsphere -d shopsphere"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    networks: [shopnet]
+
+  api:
+    build: ./backend
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgres://shopsphere:local_only_change_me@db:5432/shopsphere
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [shopnet]
+
+  web:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on: [api]
+    networks: [shopnet]
+
+volumes:
+  pgdata:
+
+networks:
+  shopnet:
