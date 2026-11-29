@@ -1,3 +1,0 @@
-[utility]
-# Replace with your EC2 private IP or DNS name. Configure SSH key securely.
-# 10.40.1.25 ansible_user=ec2-user
